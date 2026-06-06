@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>順番決め</title>
+    <style>
+        body {
+            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', Meiryo, sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+        .container {
+            background: white;
+            padding: 35px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            width: 100%;
+            max-width: 700px;
+            text-align: center;
+        }
+        h1 {
+            color: #2b6cb0;
+            font-size: 36px;
+            margin-top: 0;
+            margin-bottom: 25px;
+            font-weight: bold;
+        }
+        .settings-box {
+            background-color: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+        .input-group {
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            font-size: 20px;
+            font-weight: bold;
+            color: #4a5568;
+        }
+        input[type="number"] {
+            width: 110px;
+            padding: 10px;
+            border: 3px solid #cbd5e0;
+            border-radius: 12px;
+            font-size: 26px;
+            font-weight: bold;
+            text-align: center;
+            color: #2d3748;
+        }
+        input[type="text"] {
+            width: 60%;
+            padding: 10px;
+            border: 3px solid #cbd5e0;
+            border-radius: 12px;
+            font-size: 18px;
+            text-align: center;
+            color: #2d3748;
+        }
+        input:focus {
+            border-color: #3182ce;
+            outline: none;
+        }
+        .sub-text {
+            font-size: 13px;
+            color: #718096;
+            margin-top: 5px;
+            display: block;
+        }
+        button {
+            background-color: #3182ce;
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            font-size: 24px;
+            font-weight: bold;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: background-color 0.1s;
+            width: 100%;
+            max-width: 400px;
+            margin-bottom: 10px;
+        }
+        button:hover {
+            background-color: #2b6cb0;
+        }
+        .result-section {
+            margin-top: 30px;
+            border-top: 3px solid #e2e8f0;
+            padding-top: 30px;
+        }
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+            gap: 15px;
+            padding: 0;
+            margin: 0;
+            list-style: none;
+        }
+        .num-card {
+            background-color: #edf2f7;
+            border: 2px solid #cbd5e0;
+            border-radius: 12px;
+            height: 90px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-sizing: border-box;
+        }
+        .order-text {
+            font-size: 13px;
+            color: #718096;
+            margin-bottom: 2px;
+            font-weight: bold;
+        }
+        .big-number {
+            font-size: 34px;
+            font-weight: bold;
+            color: #1a202c;
+            line-height: 1;
+        }
+        .first-card {
+            background-color: #feebc8;
+            border-color: #fbd38d;
+        }
+        .first-card .order-text {
+            color: #dd6b20;
+        }
+        .first-card .big-number {
+            color: #dd6b20;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🎲 順番決め</h1>
+    
+    <div class="settings-box">
+        <div class="input-group">
+            <label for="maxNumber">人数：</label>
+            <input type="number" id="maxNumber" min="1" max="100" value="10">
+            <label>人</label>
+        </div>
+        
+        <div class="input-group" style="flex-direction: column; gap: 5px;">
+            <label for="excludeNumbers" style="font-size: 18px; color: #4a5568;">欠席・見学など：</label>
+            <input type="text" id="excludeNumbers" placeholder="例: 3, 15">
+            <span class="sub-text">※半角数字をカンマやスペースで区切って入力してください。</span>
+        </div>
+    </div>
+
+    <button onclick="runShuffle()">順番を表示する！</button>
+
+    <div class="result-section" id="resultSection" style="display: none;">
+        <ul class="grid-container" id="gridContainer"></ul>
+    </div>
+</div>
+
+<script>
+    function runShuffle() {
+        const maxInput = document.getElementById('maxNumber').value;
+        const max = parseInt(maxInput, 10);
+
+        if (isNaN(max) || max <= 0) {
+            alert('1以上の人数を入力してください！');
+            return;
+        }
+
+        const excludeInput = document.getElementById('excludeNumbers').value;
+        const excludeNums = excludeInput.split(/[\s,、]+/).map(n => parseInt(n, 10)).filter(n => !isNaN(n));
+
+        const numbers = [];
+        for (let i = 1; i <= max; i++) {
+            if (!excludeNums.includes(i)) {
+                numbers.push(i);
+            }
+        }
+
+        if (numbers.length === 0) {
+            alert('全員が除外されてしまいました！');
+            return;
+        }
+
+        for (let i = numbers.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [numbers[i], numbers[j]] = [numbers[j], numbers[i]];
+        }
+
+        const gridContainer = document.getElementById('gridContainer');
+        gridContainer.innerHTML = '';
+
+        numbers.forEach((num, index) => {
+            const order = index + 1;
+            const li = document.createElement('li');
+            li.className = 'num-card';
+            
+            if (order === 1) {
+                li.classList.add('first-card');
+            }
+
+            li.innerHTML = `
+                <span class="order-text">${order}番</span>
+                <span class="big-number">${num}</span>
+            `;
+            gridContainer.appendChild(li);
+        });
+
+        document.getElementById('resultSection').style.display = 'block';
+    }
+</script>
+
+</body>
+</html>
